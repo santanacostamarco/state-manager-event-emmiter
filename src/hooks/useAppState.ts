@@ -1,13 +1,11 @@
 import { useEffect, useState } from "react"
-import { subscribe, unsubscribe, setState } from "../lib/state-manager";
-import appState from "../state/app";
+import { subscribe, unsubscribe, setState, getState } from "../lib/state-manager";
 
 function useAppState<T>(stateName: string, initialValue: T) {
-  const [localAppState, setLocalAppState] = useState<T>(appState.get(stateName) || initialValue)
+  const [localAppState, setLocalAppState] = useState<T>(getState(stateName) || initialValue)
 
   useEffect(() => {
     const handleStateChange = (newState: T) => {
-      appState.set(stateName, newState)
       setLocalAppState(newState);
     };
 

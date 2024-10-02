@@ -12,10 +12,6 @@ class AppState {
       [stateName]: value 
     };
   }
-
-  get(stateName: string) {
-    return this.state[stateName];
-  }
 }
 
 const appState = new AppState();

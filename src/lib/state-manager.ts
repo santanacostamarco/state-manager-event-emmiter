@@ -1,22 +1,38 @@
-import EventEmitter from "./event-emitter";
-
-const eventEmitter = new EventEmitter()
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import appState from "../state/app";
 
 type Listener<T> = (data: T) => void
 
-function subscribe<T>(eventName: string, eventListener: Listener<T>) {
-  eventEmitter.on(eventName, eventListener)
+const events: Record<string, Listener<any>[]> = {}
+
+const subscribe = <T>(event: string, listener: Listener<T>) => {
+  if (!events[event]) {
+    events[event] = [];
+  }
+  events[event].push(listener);
 }
 
-function unsubscribe<T>(eventName: string, eventListener: Listener<T>) {
-  eventEmitter.on(eventName, eventListener)
+const unsubscribe = <T>(event: string, listenerToRemove: Listener<T>) =>  {
+  if (!events[event]) {
+    return;
+  }
+
+  events[event] = events[event].filter(listener => listener !== listenerToRemove);
 }
 
-function setState<T>(event: string, value: T) {
-  eventEmitter.emit(event, value)
+const setState = <T>(event: string, data: T) => {
+  if (events[event]) {
+    events[event].forEach(listener => listener(data));
+    appState.set(event, data)
+  }
+}
+
+const getState = (event: string) => {
+  return appState.state[event]
 }
 
 export {
+  getState,
   setState,
   subscribe, 
   unsubscribe,
